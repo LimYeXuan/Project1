@@ -1,13 +1,70 @@
 import 'package:flutter/material.dart';
-import 'package:lab_1/block.dart';
 import 'package:lab_1/palette.dart';
+import 'package:lab_1/components/block.dart';     
+import 'package:lab_1/components/mood_selector.dart';
 
 void main() {
   runApp(const MainPage());
 }
 
-class MainPage extends StatelessWidget {
+class MainPage extends StatefulWidget {
   const MainPage({super.key});
+
+  @override
+  State<MainPage> createState() => _MainPageState();
+}
+
+class _MainPageState extends State<MainPage> {
+  ThemeMode _themeMode = ThemeMode.light;
+
+  void _toggleTheme() {
+    setState(() {
+      if (_themeMode == ThemeMode.light) {
+        _themeMode = ThemeMode.dark;
+      } else {
+        _themeMode = ThemeMode.light;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: cream,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: deepTeal,
+          foregroundColor: cream,
+        ),
+      ),
+      darkTheme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: darkBg,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: darkTeal,
+          foregroundColor: cream,
+        ),
+      ),
+      themeMode: _themeMode,
+      home: HomePage(
+        isDarkMode: _themeMode == ThemeMode.dark,
+        onToggleTheme: _toggleTheme,
+      ),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  final bool isDarkMode;
+  final void Function() onToggleTheme;
+
+  const HomePage({
+    super.key,
+    required this.isDarkMode,
+    required this.onToggleTheme,
+  });
 
   void doSomething() {
     debugPrint('Larry has been notified.');
@@ -15,54 +72,56 @@ class MainPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        backgroundColor: cream,
-        appBar: AppBar(
-          leading: IconButton(
-            onPressed: doSomething,
-            icon: const Icon(Icons.menu),
-          ),
-          backgroundColor: deepTeal,
-          foregroundColor: cream,
-          title: const Text('Larry'),
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          onPressed: doSomething,
+          icon: const Icon(Icons.menu),
         ),
-        body: const Center(
-          child: Column(
-            children: [
-              SizedBox(height: 24),
-              ProfileAvatar(),
-              SizedBox(height: 14),
-              Text(
-                'Larry',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 30,
-                  color: brown,
-                ),
-              ),
-              SizedBox(height: 8),
-              ProfileBadge(),
-              SizedBox(height: 40),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
-                  children: [
-                    Block(icon: Icons.people, value: '1.2K', label: 'Followers'),
-                    Block(icon: Icons.person_add, value: '3', label: 'Following'),
-                    Block(icon: Icons.photo_library, value: '48', label: 'Posts'),
-                    Block(
-                      icon: Icons.favorite,
-                      value: '9.9K',
-                      label: 'Likes',
-                      color: brown,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+        title: const Text('Larry'),
+        actions: [
+          IconButton(
+            icon: Icon(isDarkMode ? Icons.light_mode : Icons.dark_mode),
+            onPressed: onToggleTheme,
           ),
+        ],
+      ),
+      body: Center(
+        child: Column(
+          children: [
+            const SizedBox(height: 24),
+            const ProfileAvatar(),
+            const SizedBox(height: 14),
+            Text(
+              'Larry',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 30,
+                color: isDarkMode ? cream : brown,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const ProfileBadge(),
+            const SizedBox(height: 40),
+            const MoodSelector(),          
+            const SizedBox(height: 40),    
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  Block(icon: Icons.people, value: '1.2K', label: 'Followers'),
+                  Block(icon: Icons.person_add, value: '3', label: 'Following'),
+                  Block(icon: Icons.photo_library, value: '48', label: 'Posts'),
+                  Block(
+                    icon: Icons.favorite,
+                    value: '9.9K',
+                    label: 'Likes',
+                    color: deepTeal,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
