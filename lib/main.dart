@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:lab_1/palette.dart';
-import 'package:lab_1/components/block.dart';     
+import 'package:lab_1/components/block.dart';
 import 'package:lab_1/components/mood_selector.dart';
+import 'package:lab_1/palette.dart';
+import 'package:lab_1/screen/settings.dart';
 
 void main() {
   runApp(const MainPage());
@@ -16,6 +17,7 @@ class MainPage extends StatefulWidget {
 
 class _MainPageState extends State<MainPage> {
   ThemeMode _themeMode = ThemeMode.light;
+  int _selectedIndex = 0;
 
   void _toggleTheme() {
     setState(() {
@@ -25,6 +27,25 @@ class _MainPageState extends State<MainPage> {
         _themeMode = ThemeMode.light;
       }
     });
+  }
+
+  // keeping track of the index (function using setState)
+  void _onNavigationTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  // private widget for the BottomNavigationBar
+  BottomNavigationBar _bottomNavigationBar() {
+    return BottomNavigationBar(
+      currentIndex: _selectedIndex,
+      onTap: _onNavigationTapped,
+      items: const [
+        BottomNavigationBarItem(icon: Icon(Icons.home), label: "home"),
+        BottomNavigationBarItem(icon: Icon(Icons.star), label: "settings"),
+      ],
+    );
   }
 
   @override
@@ -48,10 +69,13 @@ class _MainPageState extends State<MainPage> {
         ),
       ),
       themeMode: _themeMode,
-      home: HomePage(
-        isDarkMode: _themeMode == ThemeMode.dark,
-        onToggleTheme: _toggleTheme,
-      ),
+      home: _selectedIndex == 0
+          ? HomePage(
+              isDarkMode: _themeMode == ThemeMode.dark,
+              onToggleTheme: _toggleTheme,
+              someBar: _bottomNavigationBar(),
+            )
+          : SettingsScreen(bottomBar: _bottomNavigationBar()),
     );
   }
 }
@@ -59,11 +83,13 @@ class _MainPageState extends State<MainPage> {
 class HomePage extends StatelessWidget {
   final bool isDarkMode;
   final void Function() onToggleTheme;
+  final Widget someBar;
 
   const HomePage({
     super.key,
     required this.isDarkMode,
     required this.onToggleTheme,
+    required this.someBar,
   });
 
   void doSomething() {
@@ -87,43 +113,59 @@ class HomePage extends StatelessWidget {
         ],
       ),
       body: Center(
-        child: Column(
-          children: [
-            const SizedBox(height: 24),
-            const ProfileAvatar(),
-            const SizedBox(height: 14),
-            Text(
-              'Larry',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 30,
-                color: isDarkMode ? cream : brown,
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              const SizedBox(height: 24),
+              const ProfileAvatar(),
+              const SizedBox(height: 14),
+              Text(
+                'Larry',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 30,
+                  color: isDarkMode ? cream : brown,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            const ProfileBadge(),
-            const SizedBox(height: 40),
-            const MoodSelector(),          
-            const SizedBox(height: 40),    
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
-                  Block(icon: Icons.people, value: '1.2K', label: 'Followers'),
-                  Block(icon: Icons.person_add, value: '3', label: 'Following'),
-                  Block(icon: Icons.photo_library, value: '48', label: 'Posts'),
-                  Block(
-                    icon: Icons.favorite,
-                    value: '9.9K',
-                    label: 'Likes',
-                    color: deepTeal,
-                  ),
-                ],
+              const SizedBox(height: 8),
+              const ProfileBadge(),
+              const SizedBox(height: 40),
+              const MoodSelector(),
+              const SizedBox(height: 40),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    Block(
+                      icon: Icons.people,
+                      value: '1.2K',
+                      label: 'Followers',
+                    ),
+                    Block(
+                      icon: Icons.person_add,
+                      value: '3',
+                      label: 'Following',
+                    ),
+                    Block(
+                      icon: Icons.photo_library,
+                      value: '48',
+                      label: 'Posts',
+                    ),
+                    Block(
+                      icon: Icons.favorite,
+                      value: '9.9K',
+                      label: 'Likes',
+                      color: deepTeal,
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
+      bottomNavigationBar: someBar,
     );
   }
 }

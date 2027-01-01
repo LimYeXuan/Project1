@@ -87,8 +87,9 @@ class _MoodSelectorState extends State<MoodSelector> {
             child: const Text("Clear selection"),
           ),
         ] else
-          const Text(
+           const Text(
             "Tap a mood to select it",
+            textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: Colors.grey),
           ),
       ],
